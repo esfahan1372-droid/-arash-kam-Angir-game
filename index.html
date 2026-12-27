@@ -1,1 +1,1603 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازی املایی درس آرش کمانگیر</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --crimson: #dc2626;
+      --emerald: #10b981;
+      --glass: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(251, 191, 36, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #f8fafc;
+      background-color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* لایه پس‌زمینه پیش‌فرض SVG */
+    #bg-svg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #bg-svg-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* لایه تصویر پس‌زمینه دلخواه کاربر */
+    #bg-custom-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+    }
+
+    /* لایه تیره ملایم برای خوانایی متن */
+    #bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.68) 100%);
+      pointer-events: none;
+    }
+
+    /* نوار بالایی */
+    header {
+      width: 100%;
+      max-width: 1040px;
+      margin: 14px auto 0;
+      padding: 12px 18px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tool:hover {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .btn-back {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .btn-back:hover {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: #f87171;
+    }
+
+    #bg-reset-btn {
+      display: none;
+    }
+
+    /* بدنه اصلی */
+    main {
+      width: 100%;
+      max-width: 1040px;
+      margin: 18px auto 30px;
+      padding: 0 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 28px 24px 32px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ================= صفحه اول (خوش‌آمدگویی) ================= */
+    .welcome-card {
+      max-width: 620px;
+      margin: 10px auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 4px 16px rgba(251, 191, 36, 0.35);
+    }
+
+    .avatar-upload-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      border: 4px dashed var(--gold);
+      background: rgba(15, 23, 42, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .avatar-circle:hover {
+      border-style: solid;
+      transform: scale(1.04);
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #fde68a;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px;
+    }
+
+    .avatar-placeholder span.icon {
+      font-size: 2.2rem;
+    }
+
+    .creator-credit {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 12px 22px;
+      border-radius: 16px;
+      color: #fef3c7;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .creator-credit small {
+      display: block;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .player-form {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .player-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .player-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.3);
+    }
+
+    .player-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0f172a;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ================= صفحه دوم (انتخاب مرحله) ================= */
+    .screen-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .player-mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      background: rgba(251, 191, 36, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      overflow: hidden;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .level-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.25s ease;
+      text-align: right;
+    }
+
+    .level-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-5px);
+      box-shadow: 0 14px 30px rgba(251, 191, 36, 0.22);
+    }
+
+    .level-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .level-card h3 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .level-card p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .level-meta {
+      font-size: 0.84rem;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    /* ================= صفحه بازی ================= */
+    .hud-panel {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 20px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .stat-badge {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 700;
+    }
+
+    .stat-badge strong {
+      color: var(--gold);
+    }
+
+    .distance-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .distance-label {
+      font-size: 0.84rem;
+      color: #fde68a;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f97316);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .sentence-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .sentence-text {
+      font-size: 1.4rem;
+      line-height: 2.1;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 110px;
+      padding: 0 14px;
+      margin: 0 6px;
+      border-bottom: 3px dashed var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      transition: all 0.25s ease;
+    }
+
+    .hint-text {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .target-btn {
+      position: relative;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.13), rgba(30, 41, 59, 0.88));
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      border-radius: 20px;
+      padding: 20px 16px;
+      color: #ffffff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .target-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--gold);
+      box-shadow: 0 12px 28px rgba(251, 191, 36, 0.28);
+    }
+
+    .target-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .target-bull {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #dc2626 0 28%, #ffffff 28% 55%, #dc2626 55% 80%, #1e293b 80%);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .target-btn.correct {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.94), rgba(5, 150, 105, 0.94));
+      border-color: #6ee7b7;
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.65);
+      transform: scale(1.03);
+      opacity: 1 !important;
+    }
+
+    .target-btn.wrong {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(153, 27, 27, 0.9));
+      border-color: #fca5a5;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .feedback-box {
+      margin-top: 20px;
+      min-height: 54px;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+    }
+
+    .feedback-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-box.is-correct {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+    }
+
+    .feedback-box.is-wrong {
+      background: rgba(220, 38, 38, 0.24);
+      border: 1px solid rgba(252, 165, 165, 0.55);
+      color: #fee2e2;
+    }
+
+    /* تیر پرنده */
+    #flying-arrow {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      width: 96px;
+      height: 22px;
+      opacity: 0;
+      transform-origin: center center;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.9));
+    }
+
+    /* ================= صفحه کارنامه ================= */
+    .report-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 3px double var(--gold);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .report-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed rgba(251, 191, 36, 0.45);
+      margin-bottom: 20px;
+    }
+
+    .report-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 2.5rem;
+      background: rgba(251, 191, 36, 0.15);
+    }
+
+    .report-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .report-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .report-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .report-item span {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .report-item strong {
+      font-size: 1.12rem;
+      color: #fde68a;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+    }
+
+    .mistakes-box {
+      text-align: right;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 0 auto 22px;
+    }
+
+    .mistakes-box h3 {
+      font-size: 1rem;
+      color: #fde68a;
+      margin-bottom: 10px;
+    }
+
+    .mistake-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .mistake-item:last-child {
+      border-bottom: none;
+    }
+
+    .mistake-right {
+      color: #6ee7b7;
+      font-weight: 800;
+    }
+
+    .report-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.35);
+      font-size: 0.9rem;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    @media print {
+      header, .report-actions, #bg-svg-layer, #bg-custom-layer, #bg-overlay {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .report-card {
+        border: 2px solid #000000;
+        background: #ffffff;
+        color: #000000;
+      }
+      .report-title, .report-item strong, .report-footer {
+        color: #000000;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .welcome-title { font-size: 1.55rem; }
+      .sentence-text { font-size: 1.15rem; }
+      .target-btn { font-size: 1.1rem; padding: 15px 12px; }
+      header { border-radius: 0; margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- پس‌زمینه برداری حماسی دماوند و سیلوئت آرش کمانگیر -->
+  <div id="bg-svg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b" />
+          <stop offset="38%" stop-color="#6b21a8" />
+          <stop offset="68%" stop-color="#ea580c" />
+          <stop offset="100%" stop-color="#fbbf24" />
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="62%" cy="56%" r="36%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+          <stop offset="35%" stop-color="#fb923c" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="damavandGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#312e81" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+        <linearGradient id="snowGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff7ed" />
+          <stop offset="60%" stop-color="#fed7aa" />
+          <stop offset="100%" stop-color="#cbd5e1" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#skyGrad)" />
+      <rect width="1600" height="900" fill="url(#sunGlow)" />
+      <circle cx="990" cy="495" r="118" fill="#fef3c7" opacity="0.92" />
+      <g fill="#fde68a" opacity="0.22">
+        <ellipse cx="420" cy="210" rx="190" ry="26" />
+        <ellipse cx="1220" cy="250" rx="230" ry="30" />
+        <ellipse cx="820" cy="170" rx="150" ry="20" />
+      </g>
+      <path d="M0 640 L180 510 L350 580 L540 460 L740 545 L970 430 L1210 530 L1410 450 L1600 540 L1600 900 L0 900 Z" fill="#3b1d5e" opacity="0.65" />
+      <path d="M460 720 L860 225 L920 225 L1330 720 Z" fill="url(#damavandGrad)" />
+      <path d="M860 225 L920 225 L1035 370 L970 350 L935 395 L892 340 L845 385 L810 345 L750 365 Z" fill="url(#snowGrad)" opacity="0.95" />
+      <path d="M0 540 L170 575 L340 660 L540 745 L820 800 L1600 740 L1600 900 L0 900 Z" fill="#0f172a" />
+      <path d="M0 535 L210 585 L360 715 L0 790 Z" fill="#090d1a" />
+      <g id="arash-silhouette" transform="translate(85, 365) scale(1.05)" fill="#070a14">
+        <path d="M72 88 C30 108, -12 135, -48 168 C-6 168, 32 155, 62 142 Z" />
+        <circle cx="88" cy="62" r="16" />
+        <path d="M74 58 L88 38 L101 58 Z" />
+        <path d="M74 80 L104 82 L110 142 L138 208 L120 212 L94 156 L72 212 L52 208 L70 140 Z" />
+        <path d="M76 92 L54 96 L72 106 L86 100 Z" />
+        <path d="M100 90 L152 84 L152 96 L100 104 Z" />
+        <path d="M138 30 C172 62, 174 128, 138 164" fill="none" stroke="#070a14" stroke-width="7" stroke-linecap="round" />
+        <path d="M138 30 L58 96 L138 164" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.85" />
+        <line x1="58" y1="96" x2="188" y2="86" stroke="#fde047" stroke-width="3.2" />
+        <polygon points="188,86 175,80 177,93" fill="#fde047" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="bg-custom-layer"></div>
+  <div id="bg-overlay"></div>
+
+  <!-- تیر متحرک SVG -->
+  <svg id="flying-arrow" viewBox="0 0 110 24" xmlns="http://www.w3.org/2000/svg">
+    <line x1="12" y1="12" x2="94" y2="12" stroke="#fde047" stroke-width="4" stroke-linecap="round" />
+    <polygon points="108,12 88,4 92,12 88,20" fill="#f97316" />
+    <polygon points="16,12 4,4 10,12 4,20" fill="#fef08a" />
+  </svg>
+
+  <!-- نوار ابزار بالا -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🏹</div>
+      <div>
+        <h1>بازی املایی درس آرش کمانگیر</h1>
+        <span>آموزش فارسی پایه چهارم دبستان</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="file" id="bg-file-input" accept="image/*" hidden />
+      <button class="btn-tool" id="bg-upload-btn" type="button">🖼️ تغییر پس‌زمینه</button>
+      <button class="btn-tool" id="bg-reset-btn" type="button">🏔️ بازگشت به دماوند</button>
+      <button class="btn-tool" id="sound-toggle-btn" type="button">🔊 صدا: روشن</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= صفحه ۱: صفحه ورود ================= -->
+    <section id="screen-welcome" class="screen active">
+      <div class="stage-card welcome-card">
+        <h2 class="welcome-title">🏹 بازی املایی درس آرش کمانگیر</h2>
+
+        <div class="avatar-upload-wrap">
+          <input type="file" id="avatar-file-input" accept="image/*" hidden />
+          <div class="avatar-circle" id="avatar-upload-trigger" title="برای بارگذاری تصویر کلیک کنید">
+            <img id="avatar-preview" alt="تصویر بازیکن" />
+            <div class="avatar-placeholder" id="avatar-placeholder">
+              <span class="icon">📷</span>
+              <span>بارگذاری تصویر<br />مورد علاقه</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="creator-credit">
+
+          <small>آموزگار میثم قضاوی پایه چهارم مدرسه هدهد</small>
+        </div>
+
+        <div class="player-form">
+          <input
+            type="text"
+            id="player-name-input"
+            class="player-input"
+            placeholder="نام و نام خانوادگی بازیکن را بنویسید..."
+            autocomplete="off"
+          />
+          <div class="error-msg" id="name-error"></div>
+          <button type="button" id="start-game-btn" class="primary-btn">ورود به انتخاب مراحل ⬅️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= صفحه ۲: انتخاب مراحل ================= -->
+    <section id="screen-levels" class="screen">
+      <div class="stage-card">
+        <div class="screen-header-bar">
+          <div class="player-mini-profile">
+            <div class="mini-avatar" id="levels-mini-avatar">🏹</div>
+            <div>
+              <div style="font-weight: 800; font-size: 1.05rem; color: #fef3c7;">
+                خوش آمدی <span id="levels-player-name"></span>!
+              </div>
+              <div style="font-size: 0.84rem; color: #cbd5e1;">یکی از مراحل زیر را برای شروع انتخاب کن:</div>
+            </div>
+          </div>
+          <button type="button" class="btn-tool btn-back" id="back-to-welcome-btn">↩️ بازگشت</button>
+        </div>
+
+        <div class="levels-grid">
+          <div class="level-card">
+            <div>
+              <span class="level-badge">مرحله اول</span>
+              <h3 style="margin-top: 10px;">🎯 حروف هم‌آوا</h3>
+              <p style="margin-top: 6px;">تمرین املای واژه‌های مهم و حروف هم‌آوا در داستان حماسی آرش کمانگیر.</p>
+            </div>
+            <div>
+              <div class="level-meta">تعداد سوالات: ۱۲ سوال</div>
+              <button type="button" class="primary-btn" style="width:100%; margin-top:12px;" data-level="0">شروع مرحله اول</button>
+            </div>
+          </div>
+
+          <div class="level-card">
+            <div>
+              <span class="level-badge">مرحله دوم</span>
+              <h3 style="margin-top: 10px;">📜 واژگان و ترکیب‌های درس</h3>
+              <p style="margin-top: 6px;">املای صحیح واژه‌ها و ترکیب‌های کلیدی درس مانند افراسیاب، جیحون، قامتی رشید، گوهر فشانی و...</p>
+            </div>
+            <div>
+              <div class="level-meta">تعداد سوالات: ۱۶ سوال</div>
+              <button type="button" class="primary-btn" style="width:100%; margin-top:12px;" data-level="1">شروع مرحله دوم</button>
+            </div>
+          </div>
+
+          <div class="level-card">
+            <div>
+              <span class="level-badge">مرحله سوم</span>
+              <h3 style="margin-top: 10px;">🧩 هم‌خانواده‌ها</h3>
+              <p style="margin-top: 6px;">تشخیص و املای صحیح کلمات هم‌خانواده درس (تحقیر، ماهر، مشکل، منتظر، توانا، نقص، رشید، عیب).</p>
+            </div>
+            <div>
+              <div class="level-meta">تعداد سوالات: ۸ سوال</div>
+              <button type="button" class="primary-btn" style="width:100%; margin-top:12px;" data-level="2">شروع مرحله سوم</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= صفحه ۳: محیط بازی ================= -->
+    <section id="screen-game" class="screen">
+      <div class="hud-panel">
+        <div class="hud-stats">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="stat-badge" id="current-level-title">مرحله</div>
+            <div class="stat-badge">سوال: <strong id="stage-counter">۱ از ۱۲</strong></div>
+            <div class="stat-badge">امتیاز: <strong id="score-counter">۰</strong></div>
+          </div>
+          <button type="button" class="btn-tool btn-back" id="back-to-levels-from-game">↩️ بازگشت به مراحل</button>
+        </div>
+        <div class="distance-bar-wrap">
+          <span class="distance-label">پیشرفت تیر آرش:</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="distance-label" id="distance-km">۰ فرسنگ</span>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="question-meta">
+          <span class="tag-pill" id="focus-tag">موضوع</span>
+          <span class="tag-pill">سیبل درست را نشانه بگیر</span>
+        </div>
+
+        <div class="sentence-box">
+          <p class="sentence-text" id="sentence-display"></p>
+          <p class="hint-text" id="meaning-hint"></p>
+        </div>
+
+        <div class="targets-grid" id="targets-container"></div>
+
+        <div class="feedback-box" id="feedback-box"></div>
+      </div>
+    </section>
+
+    <!-- ================= صفحه ۴: کارنامه پایانی ================= -->
+    <section id="screen-report" class="screen">
+      <div class="report-card">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+          <button type="button" class="btn-tool btn-back" id="back-to-levels-from-report">↩️ بازگشت به مراحل</button>
+        </div>
+
+        <div class="report-header">
+          <div class="report-avatar" id="report-avatar">🏆</div>
+          <h2 class="report-title">کارنامه بازی املایی آرش کمانگیر</h2>
+          <div style="color:#cbd5e1; font-size:0.95rem;" id="report-level-name"></div>
+        </div>
+
+        <div class="grade-badge" id="report-grade-badge">خیلی خوب</div>
+
+        <div class="report-grid">
+          <div class="report-item">
+            <span>نام دانش‌آموز</span>
+            <strong id="report-player-name">-</strong>
+          </div>
+          <div class="report-item">
+            <span>امتیاز کسب‌شده</span>
+            <strong id="report-score">۰</strong>
+          </div>
+          <div class="report-item">
+            <span>پاسخ درست در تلاش اول</span>
+            <strong id="report-first-try">۰</strong>
+          </div>
+          <div class="report-item">
+            <span>درصد دقت</span>
+            <strong id="report-accuracy">۰٪</strong>
+          </div>
+        </div>
+
+        <div class="mistakes-box" id="mistakes-box">
+          <h3>📝 واژه‌هایی که نیاز به تمرین بیشتر دارند:</h3>
+          <div id="mistakes-list"></div>
+        </div>
+
+        <div class="report-footer">
+          آموزگار میثم قضاوی پایه چهارم مدرسه هدهد
+        </div>
+
+        <div class="report-actions">
+          <button type="button" class="primary-btn" id="replay-level-btn">🔄 تکرار همین مرحله</button>
+          <button type="button" class="btn-tool" style="padding:12px 20px;" id="print-report-btn">🖨️ چاپ کارنامه</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ================= بانک سوالات ۳ مرحله =================
+    const LEVELS = [
+      {
+        title: "مرحله اول: حروف هم‌آوا",
+        questions: [
+          { focus: "هم‌آوای (س / ص / ث)", sentence: "تورانیان سپاه ایران را در تنگنا قرار دادند و شهر را ___ کردند.", hint: "معنی: احاطه کردن و در محاصره گرفتن", correct: "محاصره", options: ["محاصره", "محاسره", "محاثره"] },
+          { focus: "هم‌آوای (ت / ط)", sentence: "آرش برای نجات میهن، با ___ و اراده‌ای پولادین پا پیش گذاشت.", hint: "معنی: استواری، پایداری", correct: "ثبات", options: ["ثبات", "ثباط", "سبات"] },
+          { focus: "هم‌آوای (ز / ذ / ض / ظ)", sentence: "افراسیاب شرط گذاشت که هر کجا تیر فرود آید، ___ دو کشور باشد.", hint: "معنی: حد و اندازه، کناره", correct: "مرز", options: ["مرز", "مرذ", "مرظ"] },
+          { focus: "هم‌آوای (غ / ق)", sentence: "سپاه ایران پس از نبردی سخت در ___ و اندوه فرو رفته بود.", hint: "معنی: اندوه و دلتنگی", correct: "غم", options: ["غم", "قم", "غمه"] },
+          { focus: "هم‌آوای (ح / ه)", sentence: "آرش در سپیده‌دم بر فراز قله ایستاد و با تمام توان ___ کشید.", hint: "معنی: ریسمان محکم کمان", correct: "زه کمان", options: ["زه کمان", "زح کمان", "ذِه کمان"] },
+          { focus: "هم‌آوای (س / ص / ث)", sentence: "همه مردم با نگرانی و ___ به بالای کوه دماوند چشم دوخته بودند.", hint: "معنی: دلهره و بی‌قراری", correct: "اضطراب", options: ["اضطراب", "ازطراب", "اذتراب"] },
+          { focus: "هم‌آوای (ت / ط)", sentence: "آرش تمام نیروی جان خود را در کمان گذاشت و ___ کرد.", hint: "معنی: از خود گذشتن برای وطن", correct: "ایثار", options: ["ایثار", "ایسار", "ایصار"] },
+          { focus: "هم‌آوای (ح / ه)", sentence: "تیر آرش از بامداد تا نیمروز در آسمان پرواز کرد و از ___‌ها گذشت.", hint: "معنی: بلندی‌ها و سرزمین‌های هموار", correct: "کوه ، دره و دشت", options: ["کوه ، دره و دشت", "کوح ، دره و دشت", "کوه ، دره و دشط"] },
+          { focus: "هم‌آوای (ح / ه)", sentence: "سرانجام تیر بر تنه درخت گردویی در کنار رود جیحون ___ یافت.", hint: "معنی: آرام گرفتن و ماندگار شدن", correct: "استقرار", options: ["استقرار", "اصتقرار", "استغرار"] },
+          { focus: "هم‌آوای (س / ص / ث)", sentence: "پیمان ___ میان ایران و توران با پرتاب شگفت‌انگیز آرش بسته شد.", hint: "معنی: آشتی و پایان جنگ", correct: "صلح", options: ["صلح", "سلح", "صله"] },
+          { focus: "هم‌آوای (غ / ق)", sentence: "داستان آرش کمانگیر نماد ___ و میهن‌دوستی ایرانیان است.", hint: "معنی: شجاعت و غیرت", correct: "غیرت", options: ["غیرت", "قیرت", "غیرط"] },
+          { focus: "هم‌آوای (ز / ذ / ض / ظ)", sentence: "نام آرش برای همیشه در تاریخ ایران با ___ و افتخار زنده ماند.", hint: "معنی: بزرگی و شکوه", correct: "عظمت", options: ["عظمت", "عضمت", "عزمت"] }
+        ]
+      },
+      {
+        title: "مرحله دوم: واژگان و ترکیب‌های درس",
+        questions: [
+          { focus: "واژگان درس", sentence: "جنگ میان ایران و توران مدتی ___ به درازا کشید.", hint: "معنی: درازمدت و بسیار", correct: "طولانی", options: ["طولانی", "تولانی", "طُلانی"] },
+          { focus: "واژگان درس", sentence: "___ به سرکردگی پادشاه خود به مرزهای ایران حمله کرد.", hint: "لشکر دشمن در داستان آرش", correct: "سپاه توران", options: ["سپاه توران", "صپاه توران", "سپاه طوران"] },
+          { focus: "نام‌های خاص", sentence: "___ پادشاه توران شرط پرتاب تیر را پذیرفت.", hint: "نام پادشاه توران", correct: "افراسیاب", options: ["افراسیاب", "افراصیاب", "افراثیاب"] },
+          { focus: "نام‌های خاص", sentence: "تیر آرش از کوه دماوند تا کنار رود ___ پرواز کرد.", hint: "نام رود معروف در مرز ایران", correct: "جیحون", options: ["جیحون", "جیهون", "جیخون"] },
+          { focus: "واژگان درس", sentence: "مردم ایران با ___ و نگرانی منتظر نتیجه کار آرش بودند.", hint: "معنی: بی‌قراری و طاقت نداشتن", correct: "بی تابی", options: ["بی تابی", "بی طابی", "بی‌طابی"] },
+          { focus: "ترکیب‌های درس", sentence: "آرش پهلوانی جوانمرد با ___ و چهره‌ای نورانی بود.", hint: "معنی: قد بلند و برازنده", correct: "قامتی رشید", options: ["قامتی رشید", "غامتی رشید", "قامطی رشید"] },
+          { focus: "واژگان درس", sentence: "پهلوان ایران با گام‌هایی ___ از کوه دماوند بالا رفت.", hint: "معنی: محکم و پابرجا", correct: "استوار", options: ["استوار", "اصتوار", "اسطوار"] },
+          { focus: "ترکیب‌های درس", sentence: "در جسم آرش هیچ ___ نیست.", hint: "معنی: کاستی و ایراد", correct: "نقص و عیب", options: ["نقص و عیب", "نقس و عیب", "نقص و ایب"] },
+          { focus: "واژگان درس", sentence: "تیر آرش بر تنه درخت گردوی ___ نشست.", hint: "معنی: تنومند و بسیار بزرگ", correct: "تناور", options: ["تناور", "طناور", "تناءور"] },
+          { focus: "ترکیب‌های درس", sentence: "برق ___ در میدان نبرد می‌درخشید.", hint: "لبه تیز شمشیر", correct: "تیغه ی شمشیر", options: ["تیغه ی شمشیر", "طیغه ی شمشیر", "تیقه ی شمشیر"] },
+          { focus: "واژگان درس", sentence: "سخنان حکیمانه و کارهای نیک مانند ___ ارزشمند است.", hint: "معنی: مروارید و جواهر", correct: "گهر", options: ["گهر", "گحر", "غهر"] },
+          { focus: "ترکیب‌های درس", sentence: "آرش با حرکتی ___ از صخره‌های کوه بالا رفت.", hint: "معنی: سریع و فرز", correct: "چست و چابک", options: ["چست و چابک", "چصت و چابک", "چسط و چابک"] },
+          { focus: "واژگان درس", sentence: "باد ___ در قله دماوند می‌وزید.", hint: "مثل باد وزان", correct: "وزنده", options: ["وزنده", "وذنده", "وضنده"] },
+          { focus: "واژگان درس", sentence: "تیر آرش مانند شیری ___ در آسمان به حرکت درآمد.", hint: "معنی: خروشان و با صدای بلند", correct: "غران", options: ["غران", "قران", "غوران"] },
+          { focus: "واژگان درس", sentence: "دشمنان با دیدن شجاعت ایرانیان از میدان ___ شدند.", hint: "معنی: فراری", correct: "گریزان", options: ["گریزان", "گریذان", "گریضان"] },
+          { focus: "ترکیب‌های درس", sentence: "آرش با جان‌فشانی خود در تاریخ ایران ___ کرد.", hint: "معنی: بخشش ارزشمند و درخشش", correct: "گوهر فشانی", options: ["گوهر فشانی", "گوحر فشانی", "قوهر فشانی"] }
+        ]
+      },
+      {
+        title: "مرحله سوم: هم‌خانواده‌ها",
+        questions: [
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «تحقیر» است؟", hint: "معنی: کوچک شمردن و خواری", correct: "حقارت ، حقیر", options: ["حقارت ، حقیر", "حغارت ، حغیر", "هقارت ، هقیر"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «ماهر» است؟", hint: "معنی: استادی و زبردستی", correct: "مهارت", options: ["مهارت", "محارت", "مهارط"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «مشکل» است؟", hint: "معنی: سختی و ایراد", correct: "اِشکال", options: ["اِشکال", "عِشکال", "اِشقال"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «منتظر» است؟", hint: "معنی: چشم‌به‌راه بودن", correct: "انتظار", options: ["انتظار", "انتزار", "انتذار"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «توانا» است؟", hint: "معنی: قدرت و نیرو", correct: "توان", options: ["توان", "طوان", "توعان"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «نقص» است؟", hint: "معنی: ناکامل و دارای کاستی", correct: "ناقص", options: ["ناقص", "ناقس", "ناغص"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «رشید» است؟", hint: "معنی: دلیری و شجاعت", correct: "رشادت", options: ["رشادت", "رشادط", "رصادت"] },
+          { focus: "هم‌خانواده", sentence: "کدام گزینه هم‌خانواده کلمه «عیب» است؟", hint: "جمع کلمه عیب", correct: "عیوب", options: ["عیوب", "ایوب", "غیوب"] }
+        ]
+      }
+    ];
+
+    // ================= متغیرهای وضعیت =================
+    let playerName = "";
+    let playerAvatarDataUrl = "";
+    let currentLevelIndex = 0;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let firstTryCorrectCount = 0;
+    let hadMistakeOnCurrent = false;
+    let mistakes = [];
+    let isAnimating = false;
+    let soundEnabled = true;
+
+    // المان‌های صفحات
+    const screens = {
+      welcome: document.getElementById("screen-welcome"),
+      levels: document.getElementById("screen-levels"),
+      game: document.getElementById("screen-game"),
+      report: document.getElementById("screen-report")
+    };
+
+    // المان‌های صفحه ۱
+    const avatarFileInput = document.getElementById("avatar-file-input");
+    const avatarUploadTrigger = document.getElementById("avatar-upload-trigger");
+    const avatarPreview = document.getElementById("avatar-preview");
+    const avatarPlaceholder = document.getElementById("avatar-placeholder");
+    const playerNameInput = document.getElementById("player-name-input");
+    const nameError = document.getElementById("name-error");
+    const startGameBtn = document.getElementById("start-game-btn");
+
+    // المان‌های صفحه ۲
+    const levelsMiniAvatar = document.getElementById("levels-mini-avatar");
+    const levelsPlayerName = document.getElementById("levels-player-name");
+    const backToWelcomeBtn = document.getElementById("back-to-welcome-btn");
+
+    // المان‌های صفحه ۳ (بازی)
+    const currentLevelTitle = document.getElementById("current-level-title");
+    const stageCounter = document.getElementById("stage-counter");
+    const scoreCounter = document.getElementById("score-counter");
+    const progressFill = document.getElementById("progress-fill");
+    const distanceKm = document.getElementById("distance-km");
+    const focusTag = document.getElementById("focus-tag");
+    const sentenceDisplay = document.getElementById("sentence-display");
+    const meaningHint = document.getElementById("meaning-hint");
+    const targetsContainer = document.getElementById("targets-container");
+    const feedbackBox = document.getElementById("feedback-box");
+    const flyingArrow = document.getElementById("flying-arrow");
+    const backToLevelsFromGame = document.getElementById("back-to-levels-from-game");
+
+    // المان‌های صفحه ۴ (کارنامه)
+    const reportAvatar = document.getElementById("report-avatar");
+    const reportLevelName = document.getElementById("report-level-name");
+    const reportGradeBadge = document.getElementById("report-grade-badge");
+    const reportPlayerName = document.getElementById("report-player-name");
+    const reportScore = document.getElementById("report-score");
+    const reportFirstTry = document.getElementById("report-first-try");
+    const reportAccuracy = document.getElementById("report-accuracy");
+    const mistakesBox = document.getElementById("mistakes-box");
+    const mistakesList = document.getElementById("mistakes-list");
+    const backToLevelsFromReport = document.getElementById("back-to-levels-from-report");
+    const replayLevelBtn = document.getElementById("replay-level-btn");
+    const printReportBtn = document.getElementById("print-report-btn");
+
+    // ابزارهای هدر
+    const bgFileInput = document.getElementById("bg-file-input");
+    const bgUploadBtn = document.getElementById("bg-upload-btn");
+    const bgResetBtn = document.getElementById("bg-reset-btn");
+    const bgCustomLayer = document.getElementById("bg-custom-layer");
+    const bgSvgLayer = document.getElementById("bg-svg-layer");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+
+    // ================= توابع کمکی =================
+    function toFa(num) {
+      return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ================= موتور صوتی =================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBowShoot() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.18, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.25);
+      });
+    }
+
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.25);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    }
+
+    function playVictoryFanfare() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.2, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.42);
+      });
+    }
+
+    // ================= صفحه ۱: آواتار و نام بازیکن =================
+    avatarUploadTrigger.addEventListener("click", () => avatarFileInput.click());
+
+    avatarFileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        playerAvatarDataUrl = ev.target.result;
+        avatarPreview.src = playerAvatarDataUrl;
+        avatarPreview.style.display = "block";
+        avatarPlaceholder.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    playerNameInput.addEventListener("input", () => {
+      if (playerNameInput.value.trim().length > 0) {
+        nameError.textContent = "";
+      }
+    });
+
+    function enterLevelsScreen() {
+      const name = playerNameInput.value.trim();
+      if (!name) {
+        nameError.textContent = "⚠️ لطفاً ابتدا نام بازیکن را وارد کنید تا بازی شروع شود.";
+        playerNameInput.focus();
+        return;
+      }
+      playerName = name;
+      levelsPlayerName.textContent = playerName;
+      if (playerAvatarDataUrl) {
+        levelsMiniAvatar.innerHTML = `<img src="${playerAvatarDataUrl}" alt="بازیکن" />`;
+      } else {
+        levelsMiniAvatar.textContent = "🏹";
+      }
+      showScreen("levels");
+    }
+
+    startGameBtn.addEventListener("click", enterLevelsScreen);
+    playerNameInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") enterLevelsScreen();
+    });
+
+    // ================= صفحه ۲: انتخاب مرحله =================
+    backToWelcomeBtn.addEventListener("click", () => showScreen("welcome"));
+
+    document.querySelectorAll("[data-level]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const levelIdx = Number(btn.dataset.level);
+        startLevel(levelIdx);
+      });
+    });
+
+    // ================= صفحه ۳: اجرای بازی =================
+    function startLevel(levelIdx) {
+      currentLevelIndex = levelIdx;
+      currentQuestionIndex = 0;
+      score = 0;
+      firstTryCorrectCount = 0;
+      mistakes = [];
+      currentLevelTitle.textContent = LEVELS[levelIdx].title;
+      showScreen("game");
+      loadQuestion();
+    }
+
+    function updateHUD() {
+      const total = LEVELS[currentLevelIndex].questions.length;
+      stageCounter.textContent = `${toFa(currentQuestionIndex + 1)} از ${toFa(total)}`;
+      scoreCounter.textContent = toFa(score);
+      const percent = Math.round((currentQuestionIndex / total) * 100);
+      progressFill.style.width = `${percent}%`;
+      distanceKm.textContent = `${toFa(currentQuestionIndex * 10)} فرسنگ`;
+    }
+
+    function shootArrowTo(targetEl, onImpact) {
+      playBowShoot();
+      const rect = targetEl.getBoundingClientRect();
+      const startX = 70;
+      const startY = window.innerHeight * 0.52;
+      const endX = rect.left + rect.width / 2 - 48;
+      const endY = rect.top + rect.height / 2 - 11;
+      const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
+
+      flyingArrow.style.transition = "none";
+      flyingArrow.style.left = startX + "px";
+      flyingArrow.style.top = startY + "px";
+      flyingArrow.style.transform = `rotate(${angle}deg) scale(0.95)`;
+      flyingArrow.style.opacity = "1";
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyingArrow.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.35, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.35, 1), opacity 0.14s ease 0.22s";
+          flyingArrow.style.left = endX + "px";
+          flyingArrow.style.top = endY + "px";
+          flyingArrow.style.opacity = "0";
+        });
+      });
+
+      setTimeout(onImpact, 250);
+    }
+
+    function loadQuestion() {
+      isAnimating = false;
+      hadMistakeOnCurrent = false;
+      const q = LEVELS[currentLevelIndex].questions[currentQuestionIndex];
+      updateHUD();
+
+      focusTag.textContent = `موضوع: ${q.focus}`;
+      if (q.sentence.includes("___")) {
+        sentenceDisplay.innerHTML = q.sentence.replace("___", `<span class="blank-slot" id="blank-slot">...</span>`);
+      } else {
+        sentenceDisplay.innerHTML = `${q.sentence} <span class="blank-slot" id="blank-slot" style="display:none;"></span>`;
+      }
+      meaningHint.textContent = `💡 راهنما: ${q.hint}`;
+
+      feedbackBox.className = "feedback-box";
+      feedbackBox.innerHTML = "";
+
+      targetsContainer.innerHTML = "";
+      shuffle(q.options).forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "target-btn";
+        btn.dataset.value = opt;
+        btn.innerHTML = `<span class="target-bull" aria-hidden="true"></span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleSelect(btn, opt));
+        targetsContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelect(clickedBtn, selectedWord) {
+      if (isAnimating || clickedBtn.disabled) return;
+      isAnimating = true;
+
+      const level = LEVELS[currentLevelIndex];
+      const q = level.questions[currentQuestionIndex];
+      const blankSlot = document.getElementById("blank-slot");
+
+      shootArrowTo(clickedBtn, () => {
+        if (selectedWord === q.correct) {
+          // پاسخ درست -> قفل کردن همه دکمه‌ها و رفتن خودکار به سوال بعد
+          targetsContainer.querySelectorAll(".target-btn").forEach(b => (b.disabled = true));
+          clickedBtn.classList.add("correct");
+          if (blankSlot) {
+            blankSlot.textContent = q.correct;
+            blankSlot.style.color = "#6ee7b7";
+            blankSlot.style.borderBottomColor = "#6ee7b7";
+          }
+
+          if (!hadMistakeOnCurrent) {
+            score += 10;
+            firstTryCorrectCount += 1;
+          } else {
+            score += 5;
+          }
+          playCorrectSound();
+
+          feedbackBox.className = "feedback-box show is-correct";
+          feedbackBox.innerHTML = `🎯 آفرین ${playerName}! پاسخ «${q.correct}» درست است. در حال رفتن به سوال بعد...`;
+
+          const total = level.questions.length;
+          progressFill.style.width = `${Math.round(((currentQuestionIndex + 1) / total) * 100)}%`;
+          distanceKm.textContent = `${toFa((currentQuestionIndex + 1) * 10)} فرسنگ`;
+          scoreCounter.textContent = toFa(score);
+
+          setTimeout(() => {
+            if (currentQuestionIndex < total - 1) {
+              currentQuestionIndex++;
+              loadQuestion();
+            } else {
+              showReportCard();
+            }
+          }, 1150);
+        } else {
+          // پاسخ اشتباه -> عدم رفتن به سوال بعد تا زمانی که پاسخ درست انتخاب شود
+          clickedBtn.classList.add("wrong");
+          clickedBtn.disabled = true;
+          playWrongSound();
+
+          if (!hadMistakeOnCurrent) {
+            hadMistakeOnCurrent = true;
+            mistakes.push({
+              correct: q.correct,
+              focus: q.focus
+            });
+          }
+
+          feedbackBox.className = "feedback-box show is-wrong";
+          feedbackBox.innerHTML = `❌ این گزینه اشتباه بود! دوباره تلاش کن و پاسخ درست را انتخاب کن.`;
+          isAnimating = false;
+        }
+      });
+    }
+
+    backToLevelsFromGame.addEventListener("click", () => showScreen("levels"));
+
+    // ================= صفحه ۴: کارنامه پایانی =================
+    function showReportCard() {
+      showScreen("report");
+      playVictoryFanfare();
+
+      const level = LEVELS[currentLevelIndex];
+      const total = level.questions.length;
+      const accuracy = Math.round((firstTryCorrectCount / total) * 100);
+
+      if (playerAvatarDataUrl) {
+        reportAvatar.innerHTML = `<img src="${playerAvatarDataUrl}" alt="بازیکن" />`;
+      } else {
+        reportAvatar.textContent = "🏆";
+      }
+
+      reportLevelName.textContent = level.title;
+      reportPlayerName.textContent = playerName;
+      reportScore.textContent = `${toFa(score)} از ${toFa(total * 10)}`;
+      reportFirstTry.textContent = `${toFa(firstTryCorrectCount)} از ${toFa(total)}`;
+      reportAccuracy.textContent = `${toFa(accuracy)}٪`;
+
+      if (accuracy >= 85) {
+        reportGradeBadge.textContent = "🌟 خیلی خوب (عالی)";
+        reportGradeBadge.style.background = "linear-gradient(135deg, #10b981, #059669)";
+      } else if (accuracy >= 60) {
+        reportGradeBadge.textContent = "👏 خوب";
+        reportGradeBadge.style.background = "linear-gradient(135deg, #f59e0b, #d97706)";
+      } else {
+        reportGradeBadge.textContent = "📖 قابل قبول (نیاز به تمرین بیشتر)";
+        reportGradeBadge.style.background = "linear-gradient(135deg, #ef4444, #b91c1c)";
+      }
+
+      if (mistakes.length === 0) {
+        mistakesBox.style.display = "block";
+        mistakesList.innerHTML = `<div style="color:#6ee7b7; font-weight:700; text-align:center;">🎉 آفرین! بدون هیچ اشتباهی تمام سوالات را در تلاش اول درست پاسخ دادی.</div>`;
+      } else {
+        mistakesBox.style.display = "block";
+        mistakesList.innerHTML = mistakes
+          .map(
+            m => `
+            <div class="mistake-item">
+              <span>املای درست: <span class="mistake-right">${m.correct}</span></span>
+              <span style="color:#cbd5e1; font-size:0.84rem;">(${m.focus})</span>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    backToLevelsFromReport.addEventListener("click", () => showScreen("levels"));
+    replayLevelBtn.addEventListener("click", () => startLevel(currentLevelIndex));
+    printReportBtn.addEventListener("click", () => window.print());
+
+    // ================= ابزارهای پس‌زمینه و صدا =================
+    bgUploadBtn.addEventListener("click", () => bgFileInput.click());
+
+    bgFileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        bgCustomLayer.style.backgroundImage = `url('${ev.target.result}')`;
+        bgCustomLayer.style.display = "block";
+        bgSvgLayer.style.display = "none";
+        bgResetBtn.style.display = "inline-flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    bgResetBtn.addEventListener("click", () => {
+      bgCustomLayer.style.display = "none";
+      bgCustomLayer.style.backgroundImage = "";
+      bgSvgLayer.style.display = "block";
+      bgResetBtn.style.display = "none";
+      bgFileInput.value = "";
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "🔊 صدا: روشن" : "🔇 صدا: خاموش";
+    });
+  </script>
+</body>
+</html>
 
